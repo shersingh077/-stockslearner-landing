@@ -1,5 +1,13 @@
 # StocksLearner Improvement Progress
 
+## Full upgrade audit
+Status: In progress
+
+- Existing Telegram replacement, logo foundation, index pages, market checklist, VIP structure and chatbot are preserved.
+- Supplied `IMG_8159.jpg` was confirmed and copied to `public/stocklearner-official-logo.jpeg`.
+- Added public RSS market news, Telegram channel updates, webhook storage and protected post review.
+- Added exact VIP prices: 1 Month ₹3,000, 1 Year ₹5,000, Lifetime ₹8,000.
+
 ## Task 0 - Audit and research
 Status: Done
 
@@ -70,7 +78,7 @@ Status: Done with environment validation blocked
 - GitHub origin: `https://github.com/shersingh077/-stockslearner-landing.git`.
 - Live public routes checked: `/`, `/hi`, `/nifty-50`, `/sensex`, `/bank-nifty`, `/market-today`, `/vip`, `/chat`, `/official-sources`, `/sitemap.xml`, `/robots.txt` all returned HTTP 200.
 - Logo/icon/manifest URLs returned HTTP 200.
-- Live homepage contains `https://t.me/stock_learner3`; old `LEARNER_STOCKS` was absent from checked live pages.
+- Live homepage contains `https://t.me/stock_learner3`; the previous channel link was absent from checked live pages.
 - `/vip` displays "Price on request" for placeholders and the educational-risk disclaimer.
 - `/market-today` shows unavailable pivot data and no sample or invented numbers.
 - Vercel CLI is installed but CLI authentication could not complete in this agent session; live fetches confirm public deployment availability.

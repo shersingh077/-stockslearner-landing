@@ -2,6 +2,7 @@
 
 import { FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ImagePlus, Send, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { MAX_CHAT_IMAGE_SIZE, isChatImageType } from "@/lib/chat-upload";
@@ -266,6 +267,9 @@ function ChatContent() {
           <ArrowLeft size={17} aria-hidden="true" />
           StockLearners
         </Link>
+        <div className="mt-5 inline-flex rounded-xl bg-white p-2 shadow-sm">
+          <Image src="/stocklearner-official-logo.jpeg" alt="Stock Learner Official" width={180} height={180} className="h-16 w-auto rounded-lg object-contain" />
+        </div>
 
         <header className="mb-7 mt-6 flex flex-col gap-2 sm:mb-8">
           <p className="text-sm font-bold uppercase tracking-[0.14em] text-blue-700">

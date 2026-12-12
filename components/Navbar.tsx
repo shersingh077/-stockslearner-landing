@@ -1,18 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navLinks = [
   { name: "Learn", href: "/learn" },
-  { name: "Markets", href: "/news" },
-  { name: "Stocks", href: "/stock" },
-  { name: "Tools", href: "/calculators" },
+  { name: "Updates", href: "/updates" },
   { name: "IPO", href: "/ipo" },
-  { name: "Membership", href: "/vip" },
+  { name: "Tools", href: "/calculators" },
+  { name: "VIP", href: "/vip" },
+];
+
+const marketLinks = [
+  { name: "Market Today", href: "/market-today" },
+  { name: "Market News", href: "/market-news" },
+  { name: "Nifty 50", href: "/nifty-50" },
+  { name: "Sensex", href: "/sensex" },
+  { name: "Bank Nifty", href: "/bank-nifty" },
 ];
 
 function isActivePath(pathname: string, href: string) {
@@ -29,11 +36,11 @@ export default function Navbar() {
         <Link
           href="/"
           className="flex shrink-0 items-center gap-3 rounded-lg"
-          aria-label="StockLearners home"
+          aria-label="Stock Learner home"
         >
           <Image
-            src="/stockslearner-icon.svg"
-            alt="StocksLearner"
+            src="/stocklearner-official-logo.jpeg"
+            alt="Stock Learner Official"
             width={44}
             height={44}
             priority
@@ -41,7 +48,7 @@ export default function Navbar() {
           />
           <span>
             <span className="block text-xl font-extrabold leading-5 tracking-tight text-slate-950">
-              StockLearners
+              Stock Learner
             </span>
             <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
               Learn with clarity
@@ -53,6 +60,16 @@ export default function Navbar() {
           aria-label="Main navigation"
           className="hidden items-center gap-5 text-sm font-semibold text-slate-600 lg:flex xl:gap-7"
         >
+          <div className="group relative">
+            <Link href="/market-today" className="inline-flex items-center gap-1 rounded-md py-2 hover:text-blue-700">
+              Markets <ChevronDown size={14} aria-hidden="true" />
+            </Link>
+            <div className="invisible absolute left-1/2 top-full grid w-56 -translate-x-1/2 grid-cols-1 gap-1 rounded-2xl border border-slate-200 bg-white p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              {marketLinks.map((item) => (
+                <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2.5 text-sm hover:bg-slate-50 hover:text-blue-700">{item.name}</Link>
+              ))}
+            </div>
+          </div>
           {navLinks.map((item) => {
             const active = isActivePath(pathname, item.href);
             return (
@@ -79,12 +96,14 @@ export default function Navbar() {
           >
             हिंदी
           </Link>
-          <Link
-            href="/chat"
-            className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-blue-800"
+          <a
+            href="https://t.me/stock_learner3"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-emerald-700"
           >
-            Chat with us
-          </Link>
+            Join Telegram
+          </a>
         </div>
 
         <button
@@ -106,6 +125,12 @@ export default function Navbar() {
           className="border-t border-slate-200 bg-white px-4 pb-5 pt-2 lg:hidden"
         >
           <div className="mx-auto flex max-w-7xl flex-col">
+            <p className="px-3 pt-2 text-xs font-bold uppercase tracking-widest text-slate-400">Markets</p>
+            {marketLinks.map((item) => (
+              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                {item.name}
+              </Link>
+            ))}
             {navLinks.map((item) => {
               const active = isActivePath(pathname, item.href);
               return (
@@ -132,13 +157,15 @@ export default function Navbar() {
               >
                 हिंदी में देखें
               </Link>
-              <Link
-                href="/chat"
+              <a
+                href="https://t.me/stock_learner3"
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => setMenuOpen(false)}
-                className="inline-flex items-center justify-center rounded-xl bg-blue-700 px-4 py-3 text-sm font-bold text-white"
+                className="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white"
               >
-                Chat with us
-              </Link>
+                Join Telegram
+              </a>
             </div>
           </div>
         </nav>

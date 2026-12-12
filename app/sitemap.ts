@@ -23,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE_URL}/official-sources`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE_URL}/learn/support-and-resistance`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/market-learning`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    { url: `${SITE_URL}/updates`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.8 },
+    { url: `${SITE_URL}/market-news`, lastModified: new Date(), changeFrequency: "hourly", priority: 0.9 },
     {
       url: `${SITE_URL}/about`,
       lastModified: new Date(),

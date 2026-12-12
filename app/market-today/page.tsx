@@ -91,6 +91,9 @@ export default function MarketTodayPage() {
         <section className="mt-8" aria-labelledby="market-widget-title">
           <h2 id="market-widget-title" className="text-xl font-bold">Live market widget</h2>
           <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-white">
+            <iframe title="TradingView India ticker tape" src="https://s.tradingview.com/embed-widget/ticker-tape/?locale=en" className="h-20 w-full" loading="lazy" />
+          </div>
+          <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-white">
             <iframe
               title="TradingView India market overview"
               src="https://s.tradingview.com/embed-widget/market-overview/?locale=en"
@@ -101,6 +104,17 @@ export default function MarketTodayPage() {
           <p className="mt-3 text-xs leading-5 text-slate-400">
             Market information is provided by the embedded TradingView widget and remains subject to its availability and attribution terms. It is not generated or verified by StocksLearner.
           </p>
+          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+            {[
+              ["NIFTY 50", "NSE:NIFTY"],
+              ["SENSEX", "BSE:SENSEX"],
+              ["BANK NIFTY", "NSE:BANKNIFTY"],
+            ].map(([name, symbol]) => (
+              <div key={symbol} className="overflow-hidden rounded-2xl border border-slate-800 bg-white">
+                <iframe title={`${name} TradingView chart`} src={`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent(symbol)}&interval=D&theme=light&style=1&locale=en`} className="h-[320px] w-full" loading="lazy" />
+              </div>
+            ))}
+          </div>
         </section>
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-5" aria-labelledby="pivot-status">
           <h2 id="pivot-status" className="text-xl font-bold">Nifty, Sensex and Bank Nifty pivot levels</h2>

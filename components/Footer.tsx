@@ -15,6 +15,8 @@ const resourceLinks = [
   { href: "/nifty-levels-tomorrow", label: "Nifty levels guide" },
   { href: "/market-learning", label: "Market knowledge hub" },
   { href: "/nifty-50", label: "NIFTY 50 guide" },
+  { href: "/updates", label: "Updates" },
+  { href: "/market-news", label: "Market news" },
 ];
 
 const policyLinks = [
@@ -33,8 +35,8 @@ export default function Footer() {
         <div className="grid gap-12 md:grid-cols-[1.15fr_1fr_1fr]">
           <div>
             <Link href="/" className="inline-flex items-center gap-3 rounded-md">
-              <Image src="/stockslearner-icon.svg" alt="StocksLearner" width={44} height={44} className="rounded-xl" />
-              <span className="text-2xl font-extrabold tracking-tight text-white">StocksLearner</span>
+              <span className="rounded-xl bg-white p-1"><Image src="/stocklearner-official-logo.jpeg" alt="Stock Learner Official" width={44} height={44} className="h-11 w-11 rounded-lg object-contain" /></span>
+              <span className="text-2xl font-extrabold tracking-tight text-white">Stock Learner</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
               A learning-first market education portal with practical tools,

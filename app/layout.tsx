@@ -12,10 +12,10 @@ const organizationSchema = {
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-      alternateName: ["Stock Learners", "Stock Learner"],
+      name: "Stock Learner",
+      alternateName: ["StocksLearner", "Stock Learners"],
       url: SITE_URL,
-      logo: `${SITE_URL}/icon-512.png`,
+      logo: `${SITE_URL}/stocklearner-official-logo.jpeg`,
       sameAs: ["https://t.me/stock_learner3"],
     },
     {
@@ -35,14 +35,15 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
 
   title: {
-    default: SITE_TITLE,
-    template: "%s | StockLearners",
+    default: "Stock Learner | Stock Market Learning in Hindi",
+    template: "%s | Stock Learner",
   },
 
   description:
-    "StocksLearner offers stock market learning guides, Indian market reference tools, IPO explainers and investing calculators to help readers build financial knowledge. Educational content only; not investment advice.",
+    "Stock Learner offers stock market learning guides, Indian market reference tools, IPO explainers and investing calculators to help readers build financial knowledge. Educational content only; not investment advice.",
 
   keywords: [
+    "Stock Learner",
     "StocksLearner",
     "StockLearners",
     "stock learners",
@@ -74,12 +75,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_TITLE,
     description:
-      "Stock market learning guides, Indian market references, IPO explainers and investing calculators from StocksLearner.",
+      "Stock market learning guides, Indian market references, IPO explainers and investing calculators from Stock Learner.",
     url: SITE_URL,
     siteName: SITE_NAME,
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-stocklearner.png",
         width: 1200,
         height: 630,
         alt: "StocksLearner",
@@ -94,12 +95,12 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description:
       "Explore stock market learning guides, Indian market references, IPO explainers and calculators. Educational content, not investment advice.",
-    images: ["/og-image.png"],
+    images: ["/og-stocklearner.png"],
   },
 
   icons: {
     icon: [
-      { url: "/stockslearner-icon.svg", type: "image/svg+xml" },
+      { url: "/stocklearner-official-logo.jpeg", type: "image/jpeg" },
       { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
     ],

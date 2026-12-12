@@ -103,6 +103,13 @@ export default async function AdminPage() {
               💬 Admin Chat
             </a>
 
+            <a
+              href="/admin/telegram"
+              className="rounded-lg bg-sky-600 px-4 py-2 font-semibold hover:bg-sky-500"
+            >
+              Telegram Posts
+            </a>
+
             <form action="/api/admin/logout" method="POST">
               <button
                 type="submit"

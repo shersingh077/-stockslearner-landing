@@ -27,7 +27,7 @@ export default function VipPage() {
           {VIP_PLANS.map((plan) => (
             <article key={plan.id} className={`relative rounded-2xl border p-6 shadow-xl ${plan.recommended ? "border-sky-400 bg-slate-900" : "border-slate-800 bg-slate-900"}`}>
               {plan.recommended ? (
-                <p className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-sky-300 px-4 py-1 text-xs font-bold text-slate-950">Recommended</p>
+                <p className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-300 px-4 py-1 text-xs font-bold text-slate-950">Best Value / Recommended</p>
               ) : null}
               <h2 className="text-2xl font-bold">{plan.title}</h2>
               {plan.price === "₹—" ? (
@@ -50,6 +50,26 @@ export default function VipPage() {
             </article>
           ))}
         </div>
+
+        <section className="mt-10 overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900" aria-labelledby="vip-comparison">
+          <h2 id="vip-comparison" className="p-6 text-xl font-bold">Plan comparison</h2>
+          <table className="w-full min-w-[620px] border-t border-slate-800 text-sm">
+            <thead className="text-slate-300"><tr><th className="p-4 text-left">Benefit</th>{VIP_PLANS.map((plan) => <th key={plan.id} className="p-4 text-left">{plan.title}</th>)}</tr></thead>
+            <tbody>
+              {[["Learning material", "Yes"], ["Community access", "Yes"], ["Study notes", "Yes"], ["Webinars", "1 Month: No / 1 Year: Yes / Lifetime: Yes"]].map((row) => (
+                <tr key={row[0]} className="border-t border-slate-800"><th className="p-4 text-left text-slate-300">{row[0]}</th>{VIP_PLANS.map((plan) => <td key={plan.id} className="p-4">{row[1].includes("/") ? row[1].split("/")[plan.id === "1_month" ? 0 : plan.id === "1_year" ? 1 : 2].replace("1 Month: ", "").replace(" 1 Year: ", "").replace(" Lifetime: ", "") : row[1]}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="mt-10 rounded-2xl border border-slate-800 bg-slate-900 p-6" aria-labelledby="vip-faq">
+          <h2 id="vip-faq" className="text-xl font-bold">Membership FAQ</h2>
+          <div className="mt-4 space-y-3">
+            <details className="rounded-xl border border-slate-800 p-4"><summary className="cursor-pointer font-semibold">What does Lifetime mean?</summary><p className="mt-3 text-sm leading-6 text-slate-300">Lifetime means access for as long as the service operates.</p></details>
+            <details className="rounded-xl border border-slate-800 p-4"><summary className="cursor-pointer font-semibold">Are payments connected?</summary><p className="mt-3 text-sm leading-6 text-slate-300">No. Online payments are disconnected; use Enquire to contact the team.</p></details>
+          </div>
+        </section>
 
         <section className="mt-10 grid gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:grid-cols-2">
           {[

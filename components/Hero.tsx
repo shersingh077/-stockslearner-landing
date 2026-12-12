@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 
 declare global {
   interface Window {
@@ -27,7 +28,7 @@ export default function Hero() {
 
           <h1 className="mt-7 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
             Build your market knowledge with{" "}
-            <span className="text-sky-300">StocksLearner.</span>
+            <span className="text-sky-300">Stock Learner.</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
@@ -65,6 +66,9 @@ export default function Hero() {
         </div>
 
         <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur sm:p-7">
+          <div className="mb-5 inline-flex rounded-xl bg-white p-2">
+            <Image src="/stocklearner-official-logo.jpeg" alt="Stock Learner Official" width={210} height={210} className="h-auto w-44 rounded-lg object-contain" priority />
+          </div>
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-sky-200">

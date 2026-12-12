@@ -127,6 +127,32 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="latest-updates-title" className="px-5 py-12 sm:px-8">
+        <div className="mx-auto max-w-7xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.14em] text-emerald-700">Latest updates</p>
+              <h2 id="latest-updates-title" className="mt-2 text-2xl font-extrabold text-slate-950">Approved posts from the Stock Learner channel</h2>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/updates" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-800">View updates</Link>
+              <a href="https://t.me/stock_learner3" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white">Join Telegram</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="latest-news-title" className="border-y border-slate-200 bg-slate-100 px-5 py-12 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-blue-700">Public RSS</p>
+            <h2 id="latest-news-title" className="mt-2 text-2xl font-extrabold text-slate-950">Latest market news</h2>
+            <p className="mt-2 text-sm text-slate-600">Source headlines with original links. Educational context only.</p>
+          </div>
+          <Link href="/market-news" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-bold text-white">Open market news</Link>
+        </div>
+      </section>
+
       <section
         aria-labelledby="tools-title"
         className="border-y border-slate-200 bg-white px-5 py-20 sm:px-8 sm:py-24"

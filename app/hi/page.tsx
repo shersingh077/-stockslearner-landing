@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import JsonLd from "@/components/JsonLd";
 import { SITE_NAME, SITE_URL, pageMetadata } from "@/lib/seo";
 
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "hi_IN",
     type: "website",
-    images: [{ url: "/logo.jpeg", width: 512, height: 512, alt: "StockLearners" }],
+    images: [{ url: "/og-stocklearner.png", width: 1200, height: 630, alt: "Stock Learner Official" }],
   },
 };
 
@@ -74,8 +75,8 @@ export default function HindiHomePage() {
       <JsonLd data={schema} />
       <div className="mx-auto max-w-4xl">
         <nav className="flex items-center justify-between">
-          <Link href="/" className="font-bold text-sky-300">
-            StockLearners
+          <Link href="/" className="inline-flex items-center gap-3 rounded-xl bg-white p-2 text-slate-950" aria-label="Stock Learner Official home">
+            <Image src="/stocklearner-official-logo.jpeg" alt="Stock Learner Official" width={96} height={96} className="h-12 w-auto rounded-lg object-contain" />
           </Link>
           <Link href="/" hrefLang="en-IN" className="text-sm underline">
             English
@@ -87,7 +88,7 @@ export default function HindiHomePage() {
             भारत के लिए शेयर मार्केट शिक्षा
           </p>
           <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-6xl">
-            StockLearners के साथ हिंदी में शेयर मार्केट सीखें
+            Stock Learner के साथ हिंदी में शेयर मार्केट सीखें
           </h1>
           <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">
             शेयर, बाजार सूचकांक, SIP और IPO से जुड़े शब्दों को सरल भाषा में

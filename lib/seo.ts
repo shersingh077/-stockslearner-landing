@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://stockslearner.online";
-export const SITE_NAME = "StocksLearner";
+export const SITE_NAME = "Stock Learner";
 export const SITE_TITLE =
-  "StocksLearner | Stock Market Learning & Trading Education";
+  "Stock Learner | Stock Market Learning in Hindi";
 
 export function pageMetadata(
   title: string,
@@ -25,7 +25,7 @@ export function pageMetadata(
       type: "website",
       images: [
         {
-          url: "/logo.jpeg",
+          url: "/stocklearner-official-logo.jpeg",
           width: 512,
           height: 512,
           alt: `${SITE_NAME} logo`,
@@ -36,7 +36,7 @@ export function pageMetadata(
       card: "summary_large_image",
       title,
       description,
-      images: ["/logo.jpeg"],
+      images: ["/og-stocklearner.png"],
     },
   };
 }
