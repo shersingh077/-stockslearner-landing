@@ -10,6 +10,11 @@ Status: Implemented; migration approval pending
 - Migration `20261212010000_master_security_analytics.sql` is blocked because database approval was not provided.
 - `npx tsc --noEmit --pretty false`: Passed.
 - Full lint and webpack build did not complete within the sandbox. Turbopack was blocked by EPERM/port restrictions.
+- Live cache-busting verification returned HTTP 200 for `/`, `/hi`, `/updates`, `/market-news`, `/market-today`, `/nifty-50`, `/sensex`, `/bank-nifty`, `/vip`, `/chat`, `/sitemap.xml` and `/robots.txt`.
+- `/admin` and `/api/admin/telegram` returned 404 while logged out.
+- Live HTML evidence confirmed the official logo, `Stock Learner` text, Join Telegram link/button and VIP prices ₹3,000 / ₹5,000 / ₹8,000.
+- Telegram webhook is registered for `stockslearner.online`; pending update count is zero.
+- Vercel CLI could not retrieve project status because CLI authentication is unavailable in this session.
 
 ## Full upgrade audit
 Status: In progress
