@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import { SITE_URL, pageMetadata } from "@/lib/seo";
+import { BUSINESS_CONFIG } from "@/lib/businessConfig";
 
 export const metadata: Metadata = pageMetadata(
-  "About StockLearners",
+  "About Stock Learner",
   "Learn about StockLearners, our educational approach to stock market learning in India and our commitment to clear risk disclosures.",
   "/about",
 );
@@ -32,17 +33,15 @@ export default function AboutPage() {
           href="/"
           className="font-semibold text-blue-400 transition hover:text-blue-300"
         >
-          StockLearners
+          Stock Learner
         </Link>
 
         <h1 className="mt-6 text-4xl font-extrabold sm:text-5xl">
-          About StockLearners
+          About Stock Learner
         </h1>
 
         <p className="mt-6 text-lg leading-8 text-slate-300">
-          StockLearners helps people in India learn about the stock market
-          through accessible education, market insights, and practical lessons
-          in technical analysis, trading psychology, and risk management.
+          {BUSINESS_CONFIG.aboutText}
         </p>
 
         <p className="mt-5 leading-7 text-slate-400">
@@ -51,7 +50,7 @@ export default function AboutPage() {
           purposes and is not individualized investment advice.
         </p>
         <p className="mt-5 leading-7 text-slate-400">
-          StockLearners does not promise profits or guaranteed returns. Verify
+          Stock Learner does not promise profits or guaranteed returns. Verify
           market information with official sources and consult a SEBI-registered
           professional for advice tailored to your circumstances.
         </p>

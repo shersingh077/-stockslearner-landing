@@ -1,6 +1,7 @@
 export type NewsCategory =
   | "Indian markets"
   | "Global markets"
+  | "Currency"
   | "Economy and RBI"
   | "Commodities"
   | "IPO";
@@ -22,4 +23,6 @@ export const NEWS_FEEDS: NewsFeed[] = [
   { name: "PIB Economy", url: "https://pib.gov.in/RssMain.aspx?ModId=7&Lang=1&Reg=3&LnkId=2", category: "Economy and RBI" },
   { name: "CNBC-TV18 Commodities", url: "https://www.cnbctv18.com/rss/commodities.xml", category: "Commodities" },
   { name: "CNBC-TV18 IPO", url: "https://www.cnbctv18.com/rss/ipo.xml", category: "IPO" },
+  { name: "Economic Times Forex", url: "https://economictimes.indiatimes.com/markets/forex/rssfeeds/22651294.cms", category: "Currency" },
+  { name: "Reuters World", url: "https://feeds.reuters.com/reuters/worldNews", category: "Global markets" },
 ];

@@ -4,6 +4,7 @@ import JsonLd from "@/components/JsonLd";
 import { fetchMarketNews } from "@/lib/news-server";
 import { NEWS_FEEDS } from "@/lib/newsFeeds";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = pageMetadata(
   "/market-news",
 );
 
-const categories = ["Indian markets", "Global markets", "Economy and RBI", "Commodities", "IPO"] as const;
+const categories = ["Indian markets", "Global markets", "Commodities", "Currency", "Economy and RBI", "IPO"] as const;
 
 export default async function MarketNewsPage() {
   const { items, failedFeeds, fetchedAt } = await fetchMarketNews();
@@ -55,11 +56,24 @@ export default async function MarketNewsPage() {
           </p>
         ) : null}
 
+        <nav aria-label="Market news categories" className="mt-7 flex flex-wrap gap-2">
+          {[
+            ["India", "Indian markets"],
+            ["Global", "Global markets"],
+            ["Crude and commodities", "Commodities"],
+            ["Currency", "Indian markets"],
+            ["Economy and RBI", "Economy and RBI"],
+            ["IPO", "IPO"],
+          ].map(([label, category]) => (
+            <a key={label} href={`#${category.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} className="min-h-11 rounded-full border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:border-sky-500">{label}</a>
+          ))}
+        </nav>
+
         {categories.map((category) => {
           const categoryItems = grouped.get(category) ?? [];
           if (!categoryItems.length) return null;
           return (
-            <section key={category} className="mt-10">
+            <section key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g, "-")} className="mt-10">
               <h2 className="text-2xl font-bold">{category}</h2>
               <div className="mt-5 grid gap-4 md:grid-cols-2">
                 {categoryItems.map((item) => (
@@ -71,7 +85,7 @@ export default async function MarketNewsPage() {
                       <time className="text-xs text-slate-500" dateTime={item.publishedAt}>
                         {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(item.publishedAt))} IST
                       </time>
-                      <a href={item.link} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-sky-300">
+                      <a href={item.link} target="_blank" rel="noopener noreferrer" data-track="news_outbound_click" data-track-placement="market-news-card" className="text-sm font-bold text-sky-300">
                         Read on {item.source}
                       </a>
                     </div>
@@ -93,6 +107,7 @@ export default async function MarketNewsPage() {
         <aside className="mt-10 rounded-xl border border-amber-400/30 bg-amber-400/5 p-5 text-sm leading-6 text-amber-100">
           Educational information only. Not investment advice. Markets involve risk.
         </aside>
+        <div className="mt-8 flex justify-center"><JoinTelegramButton placement="market-news-after-list" /></div>
       </div>
     </main>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 export const metadata: Metadata = pageMetadata(
   "NIFTY 50 Explained: Calculation, Sectors and Trading",
@@ -35,6 +36,7 @@ export default function NiftyPage() {
           <a href="https://www.nseindia.com/products/content/equities/indices" target="_blank" rel="noopener noreferrer" className="rounded-xl bg-blue-700 px-5 py-3 font-bold">Official NSE index data</a>
           <Link href="/official-sources" className="rounded-xl border border-slate-700 px-5 py-3">Official sources</Link>
         </div>
+        <div className="mt-8"><JoinTelegramButton placement="nifty-50" /></div>
       </article>
     </main>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 export const metadata: Metadata = pageMetadata(
   "BANK NIFTY Explained: Calculation, Banks and Derivatives",
@@ -29,6 +30,7 @@ export default function BankNiftyPage() {
         </section>
         <aside className="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/5 p-5 text-amber-100">Educational information only. Not investment advice. Markets involve risk. Verify expiry days and lot sizes on NSE.</aside>
         <a href="https://www.nseindia.com/products/content/equities/indices" target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-xl bg-blue-700 px-5 py-3 font-bold">Official NSE index data</a>
+        <div className="mt-8"><JoinTelegramButton placement="bank-nifty" /></div>
       </article>
     </main>
   );

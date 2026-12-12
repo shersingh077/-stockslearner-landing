@@ -1,10 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/lib/siteConfig";
+import { BUSINESS_CONFIG } from "@/lib/businessConfig";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 const resourceLinks = [
   { href: "/learn", label: "Learning guides" },
-  { href: "/news", label: "Official market sources" },
+  { href: "/market-news", label: "Market news" },
   { href: "/market-today", label: "Market checklist" },
   { href: "/stock", label: "Stock guides" },
   { href: "/sector", label: "Sector guides" },
@@ -69,7 +71,7 @@ export default function Footer() {
           <div>
             <nav aria-label="Company and policies">
               <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-white">
-                StockLearners
+                Company
               </h2>
               <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
                 {policyLinks.map((item) => (
@@ -86,6 +88,7 @@ export default function Footer() {
             </nav>
 
             <div className="mt-8 flex flex-wrap gap-3">
+              <JoinTelegramButton placement="footer" compact />
               <Link
                 href="/chat"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-700 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-blue-600"
@@ -105,7 +108,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col gap-3 border-t border-slate-800 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 StockLearners. All rights reserved.</p>
+          <p>© 2026 {BUSINESS_CONFIG.tradeName}. All rights reserved.</p>
           <p>Learn carefully. Verify information. Understand the risks.</p>
         </div>
       </div>

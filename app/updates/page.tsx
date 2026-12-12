@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupportSupabase } from "@/lib/support-server";
 import { pageMetadata, SITE_URL } from "@/lib/seo";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
+import TelegramUpdatesLive from "@/components/TelegramUpdatesLive";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +47,7 @@ export default async function UpdatesPage() {
             <p className="text-sm font-bold uppercase tracking-widest text-sky-300">Telegram channel</p>
             <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">Latest Updates</h1>
           </div>
-          <a href="https://t.me/stock_learner3" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold">Join Telegram</a>
+          <JoinTelegramButton placement="updates-header" />
         </div>
 
         {unavailable ? (
@@ -59,20 +61,10 @@ export default async function UpdatesPage() {
             <p className="mt-3 text-sm text-slate-400">Join the Telegram channel to receive new updates.</p>
           </section>
         ) : (
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {posts.map((post) => {
-              const link = post.post_link || "https://t.me/stock_learner3";
-              return (
-                <a key={post.telegram_message_id} href={link} target="_blank" rel="noopener noreferrer" className="group rounded-2xl border border-slate-800 bg-slate-900 p-5 transition-colors hover:border-sky-700">
-                  {post.posted_at ? <time dateTime={post.posted_at} className="text-xs text-slate-400">{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(post.posted_at))} IST</time> : null}
-                  <p className="mt-3 whitespace-pre-wrap leading-7 text-slate-100">{post.post_text || "Open this photo post on Telegram."}</p>
-                  {post.photo_file_id ? <p className="mt-3 text-xs font-semibold text-sky-300">Photo post · View on Telegram</p> : null}
-                  <span className="mt-4 inline-flex rounded-lg border border-slate-700 px-3 py-2 text-sm font-bold text-sky-300 group-hover:border-sky-600">Join Telegram / View post</span>
-                </a>
-              );
-            })}
-          </div>
+          <TelegramUpdatesLive initialPosts={posts} />
         )}
+
+        <div className="mt-8 flex justify-center"><JoinTelegramButton placement="updates-after-list" /></div>
 
         <aside className="mt-10 rounded-xl border border-amber-400/30 bg-amber-400/5 p-5 text-sm text-amber-100">
           Educational information only. Not investment advice. Markets involve risk.

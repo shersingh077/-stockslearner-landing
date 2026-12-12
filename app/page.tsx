@@ -11,6 +11,11 @@ import Link from "next/link";
 import Contact from "@/components/Contact";
 import FAQ from "@/components/FAQ";
 import Hero from "@/components/Hero";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
+import { fetchMarketNews } from "@/lib/news-server";
+import { getSupportSupabase } from "@/lib/support-server";
+
+export const dynamic = "force-dynamic";
 
 const learningPaths = [
   {
@@ -63,10 +68,31 @@ const portalTools = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [marketNews, telegramPosts] = await Promise.all([
+    fetchMarketNews().catch(() => ({ items: [], failedFeeds: [], fetchedAt: new Date().toISOString() })),
+    (async () => {
+      try {
+        const supabase = getSupportSupabase();
+        const { data } = await supabase
+          .from("telegram_posts")
+          .select("telegram_message_id, post_text, post_link, posted_at")
+          .eq("status", "approved")
+          .order("posted_at", { ascending: false })
+          .limit(3);
+        return data ?? [];
+      } catch {
+        return [];
+      }
+    })(),
+  ]);
   return (
     <main id="home" className="min-h-screen bg-slate-50">
       <Hero />
+
+      <section aria-label="Indian index ticker" className="border-b border-white/[0.08] bg-[#0B1220]">
+        <iframe title="Nifty Sensex Bank Nifty ticker" src="https://s.tradingview.com/embed-widget/ticker-tape/?locale=en" className="h-20 w-full border-0" loading="lazy" />
+      </section>
 
       <section
         id="services"
@@ -136,9 +162,21 @@ export default function Home() {
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/updates" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-5 py-3 font-bold text-slate-800">View updates</Link>
-              <a href="https://t.me/stock_learner3" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white">Join Telegram</a>
+              <JoinTelegramButton placement="home-updates" />
             </div>
           </div>
+          {telegramPosts.length ? (
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {telegramPosts.map((post: { telegram_message_id: number; post_text: string; post_link: string | null }) => (
+                <a key={post.telegram_message_id} href={post.post_link || "https://t.me/stock_learner3"} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 p-5 text-slate-800 hover:border-sky-300">
+                  <p className="line-clamp-4 text-sm leading-6">{post.post_text || "Open this update on Telegram."}</p>
+                  <span className="mt-3 inline-block text-sm font-bold text-sky-700">Open in Telegram</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-5 text-sm text-slate-500">Approved Telegram posts will appear here automatically.</p>
+          )}
         </div>
       </section>
 
@@ -151,6 +189,18 @@ export default function Home() {
           </div>
           <Link href="/market-news" className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-700 px-5 py-3 font-bold text-white">Open market news</Link>
         </div>
+        {marketNews.items.length ? (
+          <div className="mx-auto mt-6 grid max-w-7xl gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {marketNews.items.slice(0, 6).map((item) => (
+              <a key={item.id} href={item.link} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 hover:border-sky-300">
+                <p className="text-xs font-bold text-sky-700">{item.source}</p>
+                <p className="mt-2 text-sm font-bold leading-6">{item.title}</p>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="mx-auto mt-5 max-w-7xl text-sm text-slate-500">Market news will appear here when public feeds are reachable.</p>
+        )}
       </section>
 
       <section
@@ -273,6 +323,15 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="px-5 py-16 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-3xl border border-[#2AABEE]/20 bg-gradient-to-r from-[#111A2E] to-[#0B1220] p-7 sm:p-10 lg:flex-row lg:items-center">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-sky-300">Free learning updates</p>
+            <h2 className="mt-3 text-3xl font-extrabold text-white">Keep learning with Stock Learner</h2>
+          </div>
+          <JoinTelegramButton placement="home-final-cta" />
+        </div>
+      </section>
       <FAQ />
       <Contact />
     </main>

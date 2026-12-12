@@ -25,7 +25,7 @@ export default function TelegramPostsAdmin() {
 
   useEffect(() => { void load(); }, [load]);
 
-  async function updatePost(id: number, action: "approve" | "hide") {
+  async function updatePost(id: number, action: "approve" | "reject" | "hide" | "delete") {
     const response = await fetch("/api/admin/telegram", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -51,7 +51,8 @@ export default function TelegramPostsAdmin() {
               {post.status === "needs_review" ? (
                 <div className="mt-4 flex gap-3">
                   <button type="button" onClick={() => void updatePost(post.id, "approve")} className="rounded-lg bg-emerald-600 px-4 py-2 font-bold">Approve</button>
-                  <button type="button" onClick={() => void updatePost(post.id, "hide")} className="rounded-lg border border-slate-700 px-4 py-2 font-bold">Hide</button>
+                  <button type="button" onClick={() => void updatePost(post.id, "reject")} className="rounded-lg border border-slate-700 px-4 py-2 font-bold">Reject</button>
+                  <button type="button" onClick={() => void updatePost(post.id, "delete")} className="rounded-lg border border-red-700 px-4 py-2 font-bold text-red-300">Delete</button>
                 </div>
               ) : null}
             </article>

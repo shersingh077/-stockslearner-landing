@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 declare global {
   interface Window {
@@ -43,14 +43,7 @@ export default function Hero() {
             >
               Start Learning
             </Link>
-            <a
-              href="https://t.me/stock_learner3"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-sky-300/40 px-6 py-3 font-bold text-sky-200 hover:bg-sky-300/10"
-            >
-              Join Telegram
-            </a>
+            <JoinTelegramButton placement="hero" />
             <Link
               href="/market-today"
               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
@@ -63,12 +56,14 @@ export default function Hero() {
             Educational information only. Not investment advice. Markets
             involve risk.
           </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-slate-300">
+            <span className="rounded-full border border-white/10 px-3 py-1.5">Free learning guides</span>
+            <span className="rounded-full border border-white/10 px-3 py-1.5">Hindi and English</span>
+            <span className="rounded-full border border-white/10 px-3 py-1.5">Official-source references</span>
+          </div>
         </div>
 
         <div className="rounded-[2rem] border border-white/10 bg-white/[0.06] p-5 shadow-2xl shadow-black/20 backdrop-blur sm:p-7">
-          <div className="mb-5 inline-flex rounded-xl bg-white p-2">
-            <Image src="/stocklearner-official-logo.jpeg" alt="Stock Learner Official" width={210} height={210} className="h-auto w-44 rounded-lg object-contain" priority />
-          </div>
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-sky-200">
@@ -95,7 +90,7 @@ export default function Hero() {
                 number: "02",
                 title: "Explore verified sources",
                 description: "Find official market and regulator resources.",
-                href: "/news",
+                href: "/market-news",
               },
               {
                 number: "03",

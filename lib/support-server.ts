@@ -73,15 +73,27 @@ export function isAdminSession(token?: string) {
   const secret = process.env.SESSION_SECRET;
   if (!token || !secret) return false;
 
-  const [payload, signature, ...rest] = token.split(".");
-  if (payload !== "admin" || !signature || rest.length) return false;
+  const [payload, signature, expires, ...rest] = token.split(".");
+  if (!payload || !signature || !expires || rest.length) return false;
+  if (Number(expires) < Date.now()) return false;
 
   const expected = crypto
     .createHmac("sha256", secret)
-    .update(payload)
+    .update(`${payload}.${expires}`)
     .digest("base64url");
 
-  return constantTimeEqual(signature, expected);
+  if (!constantTimeEqual(signature, expected)) return false;
+  let email = "";
+  try {
+    email = Buffer.from(payload, "base64url").toString("utf8");
+  } catch {
+    return false;
+  }
+  const allowed = (process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
+  return allowed.includes(email.toLowerCase());
 }
 
 export async function getClientIdFromCookie() {
@@ -91,7 +103,32 @@ export async function getClientIdFromCookie() {
 
 export async function requireAdminSession() {
   const cookieStore = await cookies();
-  return isAdminSession(cookieStore.get("admin_session")?.value);
+  const session = cookieStore.get("admin_session")?.value;
+  const accessToken = cookieStore.get("admin_access_token")?.value;
+  if (!isAdminSession(session) || !accessToken) return false;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !publishable) return false;
+  try {
+    const response = await fetch(`${url}/auth/v1/user`, {
+      headers: {
+        apikey: publishable,
+        Authorization: `Bearer ${accessToken}`,
+      },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) return false;
+    const user = await response.json() as { email?: string };
+    const email = String(user.email || "").toLowerCase();
+    const allowed = (process.env.ADMIN_EMAILS || "")
+      .split(",")
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    return Boolean(email && allowed.includes(email));
+  } catch {
+    return false;
+  }
 }
 
 export function getSupportSupabase(): SupabaseClient {
@@ -101,10 +138,35 @@ export function getSupportSupabase(): SupabaseClient {
   if (!url || !secretKey) {
     throw new Error("Support database configuration is missing.");
   }
-
   return createClient(url, secretKey, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
+}
+
+export async function writeAdminAuditLog(
+  action: string,
+  entityType?: string,
+  entityId?: string,
+  metadata: Record<string, unknown> = {},
+) {
+  try {
+    const supabase = getSupportSupabase();
+    const cookieStore = await cookies();
+    const session = cookieStore.get("admin_session")?.value;
+    const payload = session?.split(".")[0];
+    const adminEmail = payload
+      ? Buffer.from(payload, "base64url").toString("utf8")
+      : null;
+    await supabase.from("admin_audit_log").insert({
+      admin_email: adminEmail,
+      action,
+      entity_type: entityType,
+      entity_id: entityId,
+      metadata,
+    });
+  } catch {
+    // Audit logging must not block the admin action.
+  }
 }
 
 export async function consumeSupportRateLimit(

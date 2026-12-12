@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
 import { VIP_PLANS } from "@/lib/vipConfig";
+import { RA_CONFIG } from "@/lib/raConfig";
 
 export const metadata: Metadata = pageMetadata(
   "StocksLearner Membership: Learning Plans",
@@ -25,7 +26,7 @@ export default function VipPage() {
 
         <div className="grid gap-6 md:grid-cols-3">
           {VIP_PLANS.map((plan) => (
-            <article key={plan.id} className={`relative rounded-2xl border p-6 shadow-xl ${plan.recommended ? "border-sky-400 bg-slate-900" : "border-slate-800 bg-slate-900"}`}>
+            <article key={plan.id} data-track="vip_plan_click" data-track-placement="vip-plan-card" data-track-plan={plan.title} className={`relative rounded-2xl border p-6 shadow-xl ${plan.recommended ? "border-sky-400 bg-slate-900" : "border-slate-800 bg-slate-900"}`}>
               {plan.recommended ? (
                 <p className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-300 px-4 py-1 text-xs font-bold text-slate-950">Best Value / Recommended</p>
               ) : null}
@@ -44,7 +45,7 @@ export default function VipPage() {
               <ul className="my-7 space-y-3 text-sm text-slate-300">
                 {plan.features.map((feature) => <li key={feature}>✓ {feature}</li>)}
               </ul>
-              <Link href={`/chat?message=${encodeURIComponent(`${plan.title} membership details`)}`} className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-300 px-5 py-3 font-bold text-slate-950 hover:bg-sky-200">
+              <Link href={`/chat?message=${encodeURIComponent(`${plan.title} membership details`)}`} data-track="vip_enquire_click" data-track-placement="vip-plan-card" data-track-plan={plan.title} className="inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-sky-300 px-5 py-3 font-bold text-slate-950 hover:bg-sky-200">
                 Enquire
               </Link>
             </article>
@@ -71,6 +72,20 @@ export default function VipPage() {
           </div>
         </section>
 
+        {RA_CONFIG.raName && RA_CONFIG.raRegistrationNumber ? (
+          <section className="mt-10 rounded-2xl border border-amber-400/30 bg-amber-400/5 p-6" aria-labelledby="ra-partner">
+            <h2 id="ra-partner" className="text-xl font-bold text-amber-200">Research by a SEBI Registered partner</h2>
+            <p className="mt-3 leading-7 text-slate-200">
+              Research recommendations are provided exclusively by {RA_CONFIG.raName}, SEBI Registered {RA_CONFIG.raRegistrationType}, Registration No. {RA_CONFIG.raRegistrationNumber}, valid until {RA_CONFIG.raRegistrationValidUntil}, in the expert&apos;s own private premium group.
+              Stock Learner is an independent education platform and does not itself provide investment recommendations. Any subscription to the expert&apos;s research service is between you and the expert.
+            </p>
+            <a href="https://www.sebi.gov.in" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex rounded-xl border border-amber-300/40 px-4 py-2 font-bold text-amber-200">Verify on SEBI</a>
+            <p className="mt-4 text-xs leading-5 text-slate-300">
+              Investments in securities market are subject to market risks. Read all related documents carefully. Registration granted by SEBI and certification from NISM in no way guarantees performance or returns.
+            </p>
+          </section>
+        ) : null}
+
         <section className="mt-10 grid gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:grid-cols-2">
           {[
             ["SIP basics", "/learn/sip-investing-basics"],
@@ -84,6 +99,9 @@ export default function VipPage() {
 
         <aside className="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/5 p-5 text-sm leading-6 text-amber-100">
           Educational information only. Not investment advice. Markets involve risk. Online payments are currently disconnected.
+        </aside>
+        <aside className="mt-4 rounded-xl border border-red-400/30 bg-red-400/5 p-5 text-sm leading-6 text-red-100">
+          Futures and Options trading carries a high risk of loss. Most individual traders lose money in F&amp;O. Trade only with money you can afford to lose.
         </aside>
         <div className="mt-5 flex flex-wrap gap-5 text-sm">
           <Link href="/refund-policy" className="text-sky-300 underline">Refund policy</Link>

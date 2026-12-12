@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/siteConfig";
+import { trackEvent } from "@/lib/analytics";
 
 const WHATSAPP_URL = "https://wa.me/917232022212";
 const TELEGRAM_URL = SITE_CONFIG.telegram.personalUrl;
@@ -133,7 +134,7 @@ export default function SupportWidget() {
             </div>
             <a
               href="/chat"
-              onClick={() => setOpen(false)}
+              onClick={() => { setOpen(false); trackEvent("chat_open", { placement: "support-widget", page: pathname }); }}
               className="flex min-h-14 items-center gap-3 rounded-xl bg-blue-50 px-4 py-3 text-slate-900 transition-colors hover:bg-blue-100"
             >
               <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-700 text-white">

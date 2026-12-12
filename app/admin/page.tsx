@@ -1,31 +1,9 @@
-import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
-import crypto from "crypto";
 import { isAfterNow } from "@/lib/date-status";
-
-function isAdmin(token?: string) {
-  if (!token || !process.env.SESSION_SECRET) return false;
-
-  const parts = token.split(".");
-  if (parts.length !== 2) return false;
-
-  const [payload, signature] = parts;
-
-  if (payload !== "admin") return false;
-
-  const expected = crypto
-    .createHmac("sha256", process.env.SESSION_SECRET)
-    .update(payload)
-    .digest("base64url");
-
-  return signature === expected;
-}
+import { requireAdminSession } from "@/lib/support-server";
 
 export default async function AdminPage() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("admin_session")?.value;
-
-  if (!isAdmin(token)) {
+  if (!(await requireAdminSession())) {
     return <AdminLogin />;
   }
 
@@ -323,7 +301,7 @@ function AdminLogin() {
           </h1>
 
           <p className="mt-3 text-slate-400">
-            StockLearners Administration
+            Stock Learner Administration
           </p>
         </div>
 
@@ -334,16 +312,20 @@ function AdminLogin() {
         >
           <div>
             <label className="mb-2 block text-sm font-medium">
-              Admin Password
+              Admin Email
             </label>
 
             <input
-              name="password"
-              type="password"
+              name="email"
+              type="email"
               required
-              placeholder="Enter admin password"
+              placeholder="Enter approved admin email"
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none"
             />
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium">Password</label>
+            <input name="password" type="password" required autoComplete="current-password" className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-3 outline-none" />
           </div>
 
           <button

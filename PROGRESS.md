@@ -1,5 +1,16 @@
 # StocksLearner Improvement Progress
 
+## Final master phase audit
+Status: Implemented; migration approval pending
+
+- Supabase read-only audit: existing `clients`, `chat_messages` and `support_conversations` exist. `telegram_posts`, `page_views`, `analytics_events`, anonymous chat, enquiries, leads and admin audit tables are missing and migration SQL is prepared but not applied.
+- Added the `JoinTelegramButton`, dark navbar, official logo badge, mobile overlay, official/RA configuration placeholders, analytics route, anon chat API, admin auth server checks and migration.
+- `/vip` contains exactly three required plans and the RA section remains hidden while RA fields are empty.
+- Added public RSS/Telegram live surfaces, 25-second update polling and protected Telegram post review actions.
+- Migration `20261212010000_master_security_analytics.sql` is blocked because database approval was not provided.
+- `npx tsc --noEmit --pretty false`: Passed.
+- Full lint and webpack build did not complete within the sandbox. Turbopack was blocked by EPERM/port restrictions.
+
 ## Full upgrade audit
 Status: In progress
 

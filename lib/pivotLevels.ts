@@ -19,6 +19,8 @@ export type PivotLevels = {
 
 export function calculatePivot(input: PivotInput): PivotLevels | null {
   if (input.high === null || input.low === null || input.close === null) return null;
+  if (!Number.isFinite(input.high) || !Number.isFinite(input.low) || !Number.isFinite(input.close)) return null;
+  if (input.high < input.low || input.close < input.low || input.close > input.high) return null;
   const pivot = (input.high + input.low + input.close) / 3;
   return {
     pivot,

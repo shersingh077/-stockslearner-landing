@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
+import JoinTelegramButton from "@/components/JoinTelegramButton";
 
 export const metadata: Metadata = pageMetadata(
   "SENSEX Explained: Calculation, Sectors and Market Basics",
@@ -29,6 +30,7 @@ export default function SensexPage() {
         </section>
         <aside className="mt-8 rounded-xl border border-amber-400/30 bg-amber-400/5 p-5 text-amber-100">Educational information only. Not investment advice. Markets involve risk. Check latest constituents and weights on BSE.</aside>
         <a href="https://www.bseindia.com/indices" target="_blank" rel="noopener noreferrer" className="mt-8 inline-flex rounded-xl bg-blue-700 px-5 py-3 font-bold">Official BSE index data</a>
+        <div className="mt-8"><JoinTelegramButton placement="sensex" /></div>
       </article>
     </main>
   );

@@ -46,11 +46,12 @@ export default function PrivacyPage() {
         </p>
         <h2 className="pt-3 text-2xl font-semibold text-white">Cookies and analytics</h2>
         <p>
-          Essential session cookies support sign-in, account and chat
-          functionality. If configured, the site loads Google Analytics or
-          Meta Pixel only after consent. You can reject non-essential analytics
-          using the consent controls shown on the site; the current
-          implementation stores this preference in your browser.
+          Essential session cookies support sign-in and chat functionality.
+          Anonymous usage statistics record event name, page path, device type,
+          referrer domain and a rotating first-party anonymous session ID.
+          The site does not use Google Analytics or Meta Pixel, and does not
+          store IP addresses or fingerprint personal devices. Raw usage events
+          are intended to be retained for up to 12 months, then deleted.
         </p>
         <h2 className="pt-3 text-2xl font-semibold text-white">Service providers and retention</h2>
         <p>

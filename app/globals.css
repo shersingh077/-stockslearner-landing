@@ -2,8 +2,8 @@
 
 :root {
   color-scheme: light;
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #0b1220;
+  --foreground: #e6ecf5;
 }
 
 @theme inline {
@@ -18,8 +18,8 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #0b1220;
+  color: #e6ecf5;
   font-family: ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
 }

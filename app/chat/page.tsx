@@ -282,6 +282,9 @@ function ChatContent() {
             Send a message or attach a JPG, PNG or WEBP photo up to 10 MB.
             Please never share passwords, OTPs or sensitive financial details.
           </p>
+          <p className="mt-2 text-sm font-semibold text-amber-700">
+            Educational information only. Not investment advice. Markets involve risk.
+          </p>
         </header>
 
         {loading ? (

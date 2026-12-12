@@ -1,6 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
-import { getSupportSupabase, requireAdminSession } from "@/lib/support-server";
+import { getSupportSupabase, requireAdminSession, writeAdminAuditLog } from "@/lib/support-server";
 
 export const runtime = "nodejs";
 
@@ -30,16 +30,22 @@ export async function POST(request: Request) {
   const body = await request.json();
   const id = Number(body?.id);
   const action = String(body?.action || "");
-  if (!Number.isSafeInteger(id) || id < 1 || !["approve", "hide"].includes(action)) {
+  if (!Number.isSafeInteger(id) || id < 1 || !["approve", "reject", "hide", "delete"].includes(action)) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
   try {
     const supabase = getSupportSupabase();
-    const { error } = await supabase
-      .from("telegram_posts")
-      .update({ status: action === "approve" ? "approved" : "hidden" })
-      .eq("id", id);
-    if (error) throw error;
+    if (action === "delete") {
+      const { error } = await supabase.from("telegram_posts").delete().eq("id", id);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase
+        .from("telegram_posts")
+        .update({ status: action === "approve" ? "approved" : "hidden" })
+        .eq("id", id);
+      if (error) throw error;
+    }
+    await writeAdminAuditLog(`telegram_post_${action}`, "telegram_post", String(id));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Unable to update Telegram post." }, { status: 503 });
