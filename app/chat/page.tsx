@@ -33,12 +33,17 @@ function ChatContent() {
   const [loading, setLoading] = useState(true);
   const [authRequired, setAuthRequired] = useState(false);
   const [sending, setSending] = useState(false);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  const [hasOlderMessages, setHasOlderMessages] = useState(false);
+  const [olderMessagesCursor, setOlderMessagesCursor] = useState<string | null>(null);
+  const [deliveryStatus, setDeliveryStatus] = useState("");
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const requestIdRef = useRef<string | null>(null);
 
   const loadMessages = useCallback(async () => {
     try {
-      const response = await fetch("/api/chat", { cache: "no-store" });
+      const response = await fetch("/api/support", { cache: "no-store" });
       const data = await response.json();
 
       if (response.status === 401) {
@@ -53,7 +58,22 @@ function ChatContent() {
       }
 
       setAuthRequired(false);
-      setMessages(data.messages || []);
+      const newMessages = (data.messages || []) as Message[];
+      setMessages((currentMessages) => {
+        const uniqueMessages = new Map(
+          [...currentMessages, ...newMessages].map((message) => [
+            message.id,
+            message,
+          ]),
+        );
+        return [...uniqueMessages.values()].sort(
+          (left, right) =>
+            new Date(left.created_at).getTime() -
+            new Date(right.created_at).getTime(),
+        );
+      });
+      setHasOlderMessages(Boolean(data.hasMore));
+      setOlderMessagesCursor(data.nextBefore || null);
       setError("");
     } catch {
       setError("Unable to connect to chat. Please try again.");
@@ -61,6 +81,47 @@ function ChatContent() {
       setLoading(false);
     }
   }, []);
+
+  async function loadOlderMessages() {
+    if (!olderMessagesCursor || loadingOlder) return;
+
+    setLoadingOlder(true);
+    try {
+      const response = await fetch(
+        `/api/support?before=${encodeURIComponent(olderMessagesCursor)}`,
+        { cache: "no-store" },
+      );
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to load earlier messages.");
+      }
+
+      const earlierMessages = (data.messages || []) as Message[];
+      setMessages((currentMessages) => {
+        const uniqueMessages = new Map(
+          [...earlierMessages, ...currentMessages].map((message) => [
+            message.id,
+            message,
+          ]),
+        );
+        return [...uniqueMessages.values()].sort(
+          (left, right) =>
+            new Date(left.created_at).getTime() -
+            new Date(right.created_at).getTime(),
+        );
+      });
+      setHasOlderMessages(Boolean(data.hasMore));
+      setOlderMessagesCursor(data.nextBefore || null);
+    } catch (loadError) {
+      setError(
+        loadError instanceof Error
+          ? loadError.message
+          : "Unable to load earlier messages.",
+      );
+    } finally {
+      setLoadingOlder(false);
+    }
+  }
 
   useEffect(() => {
     const initialLoad = window.setTimeout(() => {
@@ -89,6 +150,7 @@ function ChatContent() {
     }
 
     setSending(true);
+    setDeliveryStatus("");
     setError("");
 
     try {
@@ -135,6 +197,8 @@ function ChatContent() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          client_request_id:
+            requestIdRef.current ?? (requestIdRef.current = crypto.randomUUID()),
           message,
           payment_utr: paymentUtr,
           attachment_path: attachmentPath,
@@ -151,6 +215,8 @@ function ChatContent() {
       setText("");
       setUtr("");
       setImage(null);
+      requestIdRef.current = null;
+      setDeliveryStatus("Message saved to the support inbox.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       await loadMessages();
     } catch (sendError) {
@@ -166,6 +232,7 @@ function ChatContent() {
 
   function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    requestIdRef.current = null;
     if (!file) {
       setImage(null);
       return;
@@ -252,6 +319,19 @@ function ChatContent() {
               aria-label="Chat messages"
               aria-live="polite"
             >
+              {hasOlderMessages ? (
+                <div className="flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => void loadOlderMessages()}
+                    disabled={loadingOlder}
+                    className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+                  >
+                    {loadingOlder ? "Loading earlier messages…" : "Load earlier messages"}
+                  </button>
+                </div>
+              ) : null}
+
               {messages.length === 0 ? (
                 <div className="mx-auto mt-12 max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center">
                   <p className="font-semibold text-slate-900">
@@ -384,7 +464,10 @@ function ChatContent() {
                 <span className="sr-only">Message</span>
                 <textarea
                   value={text}
-                  onChange={(event) => setText(event.target.value)}
+                  onChange={(event) => {
+                    setText(event.target.value);
+                    requestIdRef.current = null;
+                  }}
                   placeholder="Type your message…"
                   rows={3}
                   maxLength={4000}
@@ -399,7 +482,10 @@ function ChatContent() {
                   </span>
                   <input
                     value={utr}
-                    onChange={(event) => setUtr(event.target.value)}
+                    onChange={(event) => {
+                      setUtr(event.target.value);
+                      requestIdRef.current = null;
+                    }}
                     placeholder="Payment UTR / transaction ID (optional)"
                     maxLength={120}
                     className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500"
@@ -416,6 +502,11 @@ function ChatContent() {
                   {sending ? "Sending…" : "Send message"}
                 </button>
               </div>
+              {deliveryStatus ? (
+                <p className="text-sm font-medium text-emerald-700" role="status">
+                  {deliveryStatus}
+                </p>
+              ) : null}
             </form>
           </section>
         )}

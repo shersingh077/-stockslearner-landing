@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { SITE_CONFIG } from "@/lib/siteConfig";
 
 const resourceLinks = [
   { href: "/learn", label: "Learning guides" },
@@ -11,6 +13,8 @@ const resourceLinks = [
   { href: "/calculators", label: "Calculators" },
   { href: "/watchlist", label: "Personal watchlist" },
   { href: "/nifty-levels-tomorrow", label: "Nifty levels guide" },
+  { href: "/market-learning", label: "Market knowledge hub" },
+  { href: "/nifty-50", label: "NIFTY 50 guide" },
 ];
 
 const policyLinks = [
@@ -28,11 +32,9 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
         <div className="grid gap-12 md:grid-cols-[1.15fr_1fr_1fr]">
           <div>
-            <Link
-              href="/"
-              className="inline-flex rounded-md text-2xl font-extrabold tracking-tight text-white"
-            >
-              StockLearners
+            <Link href="/" className="inline-flex items-center gap-3 rounded-md">
+              <Image src="/stockslearner-icon.svg" alt="StocksLearner" width={44} height={44} className="rounded-xl" />
+              <span className="text-2xl font-extrabold tracking-tight text-white">StocksLearner</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-7 text-slate-400">
               A learning-first market education portal with practical tools,
@@ -89,7 +91,7 @@ export default function Footer() {
                 Chat with our team
               </Link>
               <a
-                href="https://t.me/prime_stocks"
+                href={SITE_CONFIG.telegram.personalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition-colors hover:border-slate-500 hover:bg-slate-900"

@@ -18,14 +18,34 @@ export async function POST(request: Request) {
 
     const supabase = createClient(url, secretKey);
 
-    const body = await request.json();
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Registration details must be valid JSON." },
+        { status: 400 }
+      );
+    }
 
-    const full_name = String(body.full_name || "").trim();
-    const mobile = String(body.mobile || "").trim();
-    const email = String(body.email || "").trim();
-    const city = String(body.city || "").trim();
-    const requirement = String(body.requirement || "").trim();
-    const password = String(body.password || "");
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { error: "Registration details are invalid." },
+        { status: 400 }
+      );
+    }
+
+    const input = body as Record<string, unknown>;
+    const optionalText = (value: unknown) => {
+      if (value === undefined || value === null) return "";
+      return typeof value === "string" ? value.trim() : null;
+    };
+    const full_name = typeof input.full_name === "string" ? input.full_name.trim() : "";
+    const mobile = typeof input.mobile === "string" ? input.mobile.trim() : "";
+    const emailValue = optionalText(input.email);
+    const cityValue = optionalText(input.city);
+    const requirementValue = optionalText(input.requirement);
+    const password = typeof input.password === "string" ? input.password : "";
 
     if (!full_name || !mobile || !password) {
       return NextResponse.json(
@@ -36,10 +56,44 @@ export async function POST(request: Request) {
       );
     }
 
+    if (emailValue === null || cityValue === null || requirementValue === null) {
+      return NextResponse.json(
+        { error: "Email, city and requirement must be text values." },
+        { status: 400 }
+      );
+    }
+
+    const email = emailValue;
+    const city = cityValue;
+    const requirement = requirementValue;
+
+    if (full_name.length > 120) {
+      return NextResponse.json(
+        { error: "Name must be 120 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
     if (!/^[0-9]{10}$/.test(mobile)) {
       return NextResponse.json(
         {
           error: "Please enter a valid 10 digit mobile number.",
+        },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (email &&
+        (email.length > 254 ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) ||
+      city.length > 100 ||
+      requirement.length > 1000
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Enter a valid email address, city up to 100 characters, and requirement up to 1,000 characters.",
         },
         { status: 400 }
       );
@@ -54,6 +108,13 @@ export async function POST(request: Request) {
       );
     }
 
+    if (Buffer.byteLength(password, "utf8") > 72) {
+      return NextResponse.json(
+        { error: "Password must be 72 UTF-8 bytes or fewer." },
+        { status: 400 }
+      );
+    }
+
     const { data: existingClient, error: checkError } = await supabase
       .from("clients")
       .select("id")
@@ -64,9 +125,7 @@ export async function POST(request: Request) {
       console.error("CHECK CLIENT ERROR:", checkError);
 
       return NextResponse.json(
-        {
-          error: `Database check failed: ${checkError.message}`,
-        },
+        { error: "Registration could not be checked. Please try again." },
         { status: 500 }
       );
     }
@@ -98,10 +157,15 @@ export async function POST(request: Request) {
     if (insertError) {
       console.error("INSERT CLIENT ERROR:", insertError);
 
+      if (insertError.code === "23505") {
+        return NextResponse.json(
+          { error: "This mobile number is already registered." },
+          { status: 409 }
+        );
+      }
+
       return NextResponse.json(
-        {
-          error: `Database save failed: ${insertError.message}`,
-        },
+        { error: "Registration could not be saved. Please try again." },
         { status: 500 }
       );
     }
@@ -118,12 +182,7 @@ export async function POST(request: Request) {
     console.error("REGISTER ERROR:", error);
 
     return NextResponse.json(
-      {
-        error:
-          error instanceof Error
-            ? error.message
-            : "Something went wrong.",
-      },
+      { error: "Something went wrong while registering. Please try again." },
       { status: 500 }
     );
   }

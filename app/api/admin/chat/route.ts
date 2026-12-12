@@ -1,50 +1,14 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import {
+  getSupportSupabase,
+  requireAdminSession,
+} from "@/lib/support-server";
 
 export const runtime = "nodejs";
 
-function isAdmin(token?: string) {
-  if (!token || !process.env.SESSION_SECRET) return false;
-
-  const parts = token.split(".");
-
-  if (parts.length !== 2) return false;
-
-  const [payload, signature] = parts;
-
-  if (payload !== "admin") return false;
-
-  const expected = crypto
-    .createHmac("sha256", process.env.SESSION_SECRET)
-    .update(payload)
-    .digest("base64url");
-
-  return signature === expected;
-}
-
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secretKey = process.env.SUPABASE_SECRET_KEY;
-
-  if (!url || !secretKey) {
-    throw new Error("Supabase environment variables are missing.");
-  }
-
-  return createClient(url, secretKey);
-}
-
-async function checkAdmin() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("admin_session")?.value;
-
-  return isAdmin(token);
-}
-
 export async function GET(request: Request) {
   try {
-    const admin = await checkAdmin();
+    const admin = await requireAdminSession();
 
     if (!admin) {
       return NextResponse.json(
@@ -53,7 +17,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const supabase = getSupabase();
+    const supabase = getSupportSupabase();
 
     const { searchParams } = new URL(request.url);
     const clientId = searchParams.get("client_id");
@@ -135,7 +99,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const admin = await checkAdmin();
+    const admin = await requireAdminSession();
 
     if (!admin) {
       return NextResponse.json(
@@ -164,7 +128,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabase = getSupabase();
+    if (message.length > 4000) {
+      return NextResponse.json(
+        { error: "Message must be 4,000 characters or fewer." },
+        { status: 400 }
+      );
+    }
+
+    const supabase = getSupportSupabase();
 
     const { data, error } = await supabase
       .from("chat_messages")

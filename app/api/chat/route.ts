@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
 import crypto from "node:crypto";
 import {
   CHAT_IMAGE_BUCKET,
@@ -8,57 +6,18 @@ import {
   hasValidImageSignature,
   isChatImageType,
 } from "@/lib/chat-upload";
+import {
+  consumeSupportRateLimit,
+  getClientIdFromCookie,
+  getSupportSupabase,
+  notifySupportTelegram,
+} from "@/lib/support-server";
 
 export const runtime = "nodejs";
 
-function getClientId(token: string) {
-  const secret = process.env.SESSION_SECRET;
-
-  if (!secret) return null;
-
-  const parts = token.split(".");
-
-  if (parts.length !== 2) return null;
-
-  const [payload, signature] = parts;
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("base64url");
-
-  if (signature !== expected) return null;
-
-  try {
-    return Buffer.from(payload, "base64url").toString("utf8");
-  } catch {
-    return null;
-  }
-}
-
-async function getClientIdFromSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("client_session")?.value;
-
-  if (!token) return null;
-
-  return getClientId(token);
-}
-
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const secretKey = process.env.SUPABASE_SECRET_KEY;
-
-  if (!url || !secretKey) {
-    throw new Error("Supabase environment variables are missing.");
-  }
-
-  return createClient(url, secretKey);
-}
-
 export async function GET() {
   try {
-    const clientId = await getClientIdFromSession();
+    const clientId = await getClientIdFromCookie();
 
     if (!clientId) {
       return NextResponse.json(
@@ -67,7 +26,7 @@ export async function GET() {
       );
     }
 
-    const supabase = getSupabase();
+    const supabase = getSupportSupabase();
 
     const { data, error } = await supabase
       .from("chat_messages")
@@ -107,7 +66,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   try {
-    const clientId = await getClientIdFromSession();
+    const clientId = await getClientIdFromCookie();
 
     if (!clientId) {
       return NextResponse.json(
@@ -124,8 +83,16 @@ export async function POST(request: Request) {
     let attachmentName: string | null = null;
     let messageType = "text";
     let enquiryType = "general";
+    let clientRequestId: string | null = null;
 
-    const supabase = getSupabase();
+    const supabase = getSupportSupabase();
+    const withinRateLimit = await consumeSupportRateLimit(supabase, clientId);
+    if (!withinRateLimit) {
+      return NextResponse.json(
+        { error: "You have sent several messages. Please wait a minute and try again." },
+        { status: 429, headers: { "Retry-After": "60" } }
+      );
+    }
 
     if (contentType.includes("multipart/form-data")) {
       const formData = await request.formData();
@@ -223,6 +190,16 @@ export async function POST(request: Request) {
       const attachmentPath = String(
         body?.attachment_path || ""
       ).trim();
+      const requestedId = String(body?.client_request_id || "").trim();
+
+      if (requestedId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)) {
+        return NextResponse.json(
+          { error: "The message request ID is invalid. Please retry." },
+          { status: 400 }
+        );
+      }
+
+      clientRequestId = requestedId || null;
 
       if (attachmentPath) {
         if (
@@ -345,6 +322,7 @@ export async function POST(request: Request) {
         payment_utr: paymentUtr || null,
         message_type: messageType,
         enquiry_type: enquiryType,
+        ...(clientRequestId ? { client_request_id: clientRequestId } : {}),
       })
       .select(
         "id, sender_type, message, created_at, attachment_url, attachment_name, payment_utr, message_type, enquiry_type"
@@ -352,6 +330,38 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
+      if (error.code === "23505" && clientRequestId) {
+        const { data: existingMessage, error: duplicateLookupError } = await supabase
+          .from("chat_messages")
+          .select(
+            "id, sender_type, message, created_at, attachment_url, attachment_name, payment_utr, message_type, enquiry_type"
+          )
+          .eq("client_id", clientId)
+          .eq("client_request_id", clientRequestId)
+          .maybeSingle();
+
+        if (!duplicateLookupError && existingMessage) {
+          if (attachmentUrl && attachmentUrl !== existingMessage.attachment_url) {
+            const { error: cleanupError } = await supabase.storage
+              .from(CHAT_IMAGE_BUCKET)
+              .remove([attachmentUrl]);
+            if (cleanupError) {
+              console.error("DUPLICATE CHAT UPLOAD CLEANUP ERROR:", cleanupError);
+            }
+          }
+
+          return NextResponse.json({
+            success: true,
+            duplicate: true,
+            message: existingMessage,
+          });
+        }
+
+        if (duplicateLookupError) {
+          console.error("CHAT DUPLICATE LOOKUP ERROR:", duplicateLookupError);
+        }
+      }
+
       console.error("CHAT POST ERROR:", error);
 
       if (attachmentUrl && !contentType.includes("multipart/form-data")) {
@@ -368,6 +378,14 @@ export async function POST(request: Request) {
         { error: error.message },
         { status: 500 }
       );
+    }
+
+    const notificationStatus = await notifySupportTelegram(
+      clientId,
+      finalMessage,
+    );
+    if (notificationStatus === "failed") {
+      console.error("SUPPORT MESSAGE SAVED WITHOUT TELEGRAM NOTIFICATION.");
     }
 
     return NextResponse.json({

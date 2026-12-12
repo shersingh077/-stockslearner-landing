@@ -27,7 +27,7 @@ export default function Hero() {
 
           <h1 className="mt-7 max-w-3xl text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
             Build your market knowledge with{" "}
-            <span className="text-sky-300">StockLearners.</span>
+            <span className="text-sky-300">StocksLearner.</span>
           </h1>
 
           <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
@@ -40,13 +40,21 @@ export default function Hero() {
               href="/learn"
               className="inline-flex min-h-12 items-center justify-center rounded-xl bg-sky-300 px-6 py-3 font-bold text-slate-950 shadow-lg shadow-sky-950/20 transition-colors hover:bg-sky-200"
             >
-              Explore learning guides
+              Start Learning
             </Link>
+            <a
+              href="https://t.me/stock_learner3"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-sky-300/40 px-6 py-3 font-bold text-sky-200 hover:bg-sky-300/10"
+            >
+              Join Telegram
+            </a>
             <Link
-              href="/chat"
+              href="/market-today"
               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-white/[0.04] px-6 py-3 font-semibold text-white transition-colors hover:bg-white/10"
             >
-              Chat with our team
+              View Market Today
             </Link>
           </div>
 

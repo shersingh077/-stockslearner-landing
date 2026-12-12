@@ -1,53 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
-import crypto from "node:crypto";
+import {
+  getClientIdFromToken,
+  getSupportSupabase,
+  isAdminSession,
+} from "@/lib/support-server";
 
 export const runtime = "nodejs";
-
-function verifyClientToken(token: string) {
-  const secret = process.env.SESSION_SECRET;
-
-  if (!secret) return null;
-
-  const parts = token.split(".");
-
-  if (parts.length !== 2) return null;
-
-  const [payload, signature] = parts;
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("base64url");
-
-  if (signature !== expected) return null;
-
-  try {
-    return Buffer.from(payload, "base64url").toString("utf8");
-  } catch {
-    return null;
-  }
-}
-
-function isAdmin(token?: string) {
-  if (!token || !process.env.SESSION_SECRET) return false;
-
-  const parts = token.split(".");
-
-  if (parts.length !== 2) return false;
-
-  const [payload, signature] = parts;
-
-  if (payload !== "admin") return false;
-
-  const expected = crypto
-    .createHmac("sha256", process.env.SESSION_SECRET)
-    .update(payload)
-    .digest("base64url");
-
-  return signature === expected;
-}
 
 export async function GET(request: Request) {
   try {
@@ -60,10 +19,10 @@ export async function GET(request: Request) {
       cookieStore.get("admin_session")?.value;
 
     const clientId = clientToken
-      ? verifyClientToken(clientToken)
+      ? getClientIdFromToken(clientToken)
       : null;
 
-    const adminAccess = isAdmin(adminToken);
+    const adminAccess = isAdminSession(adminToken);
 
     if (!clientId && !adminAccess) {
       return NextResponse.json(
@@ -94,10 +53,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.SUPABASE_SECRET_KEY!
-    );
+    const supabase = getSupportSupabase();
 
     /*
      * Client केवल अपनी screenshot देख सकता है.

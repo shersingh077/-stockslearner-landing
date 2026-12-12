@@ -32,8 +32,8 @@ export default function Navbar() {
           aria-label="StockLearners home"
         >
           <Image
-            src="/logo.jpeg"
-            alt=""
+            src="/stockslearner-icon.svg"
+            alt="StocksLearner"
             width={44}
             height={44}
             priority

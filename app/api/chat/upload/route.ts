@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
 import crypto from "node:crypto";
 import {
   CHAT_IMAGE_BUCKET,
@@ -8,35 +6,17 @@ import {
   MAX_CHAT_IMAGE_SIZE,
   isChatImageType,
 } from "@/lib/chat-upload";
+import {
+  consumeSupportRateLimit,
+  getClientIdFromCookie,
+  getSupportSupabase,
+} from "@/lib/support-server";
 
 export const runtime = "nodejs";
 
-function getClientId(token: string) {
-  const secret = process.env.SESSION_SECRET;
-  if (!secret) return null;
-
-  const [payload, signature, ...extra] = token.split(".");
-  if (!payload || !signature || extra.length > 0) return null;
-
-  const expected = crypto
-    .createHmac("sha256", secret)
-    .update(payload)
-    .digest("base64url");
-
-  if (signature !== expected) return null;
-
-  try {
-    return Buffer.from(payload, "base64url").toString("utf8") || null;
-  } catch {
-    return null;
-  }
-}
-
 export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const clientToken = cookieStore.get("client_session")?.value;
-    const clientId = clientToken ? getClientId(clientToken) : null;
+    const clientId = await getClientIdFromCookie();
 
     if (!clientId) {
       return NextResponse.json(
@@ -75,17 +55,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseSecret = process.env.SUPABASE_SECRET_KEY;
-    if (!supabaseUrl || !supabaseSecret) {
-      console.error("Chat image upload is missing Supabase configuration.");
+    const supabase = getSupportSupabase();
+    const withinRateLimit = await consumeSupportRateLimit(
+      supabase,
+      clientId,
+      20,
+      "uploads",
+    );
+    if (!withinRateLimit) {
       return NextResponse.json(
-        { error: "Photo upload is temporarily unavailable." },
-        { status: 500 },
+        { error: "Too many photo upload attempts. Please wait a minute and try again." },
+        { status: 429, headers: { "Retry-After": "60" } },
       );
     }
 
-    const supabase = createClient(supabaseUrl, supabaseSecret);
     const storage = supabase.storage.from(CHAT_IMAGE_BUCKET);
     const { data: bucket, error: bucketError } =
       await supabase.storage.getBucket(CHAT_IMAGE_BUCKET);

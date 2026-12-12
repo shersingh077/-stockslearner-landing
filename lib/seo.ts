@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const SITE_URL = "https://stockslearner.online";
-export const SITE_NAME = "StockLearners";
+export const SITE_NAME = "StocksLearner";
 export const SITE_TITLE =
-  "StockLearners - Learn Stock Market, SIP Plans, Live News & Research";
+  "StocksLearner | Stock Market Learning & Trading Education";
 
 export function pageMetadata(
   title: string,

@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import ConsentAnalytics from "@/components/ConsentAnalytics";
 import JsonLd from "@/components/JsonLd";
 import SiteChrome from "@/components/SiteChrome";
+import SupportWidget from "@/components/SupportWidget";
 import { SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 const organizationSchema = {
   "@context": "https://schema.org",
@@ -25,7 +15,8 @@ const organizationSchema = {
       name: SITE_NAME,
       alternateName: ["Stock Learners", "Stock Learner"],
       url: SITE_URL,
-      logo: `${SITE_URL}/logo.jpeg`,
+      logo: `${SITE_URL}/icon-512.png`,
+      sameAs: ["https://t.me/stock_learner3"],
     },
     {
       "@type": "WebSite",
@@ -41,7 +32,7 @@ const organizationSchema = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: "StockLearners",
+  applicationName: SITE_NAME,
 
   title: {
     default: SITE_TITLE,
@@ -49,25 +40,24 @@ export const metadata: Metadata = {
   },
 
   description:
-    "StockLearners: stock market news and share market learning in India. Explore Nifty and Bank Nifty education, IPO GMP explainers, SIP tools and market research.",
+    "StocksLearner offers stock market learning guides, Indian market reference tools, IPO explainers and investing calculators to help readers build financial knowledge. Educational content only; not investment advice.",
 
   keywords: [
-    "stocklearners",
+    "StocksLearner",
+    "StockLearners",
     "stock learners",
     "stock learner",
-    "share market news today",
-    "Nifty prediction",
-    "Bank Nifty levels",
-    "stock market Hindi",
-    "IPO GMP",
+    "stock market learning India",
+    "stock market education",
+    "stock market learning in Hindi",
+    "IPO education",
     "SIP calculator",
-    "SIP plans",
-    "learn stock market in India",
+    "market research references",
   ],
 
-  authors: [{ name: "StockLearners" }],
-  creator: "StockLearners",
-  publisher: "StockLearners",
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
 
   alternates: {
     canonical: "/",
@@ -84,15 +74,15 @@ export const metadata: Metadata = {
   openGraph: {
     title: SITE_TITLE,
     description:
-      "Stock market news and share market education in India. Learn about Nifty, IPOs, SIPs and market risk with StockLearners.",
+      "Stock market learning guides, Indian market references, IPO explainers and investing calculators from StocksLearner.",
     url: SITE_URL,
-    siteName: "StockLearners",
+    siteName: SITE_NAME,
     images: [
       {
-        url: "/logo.jpeg",
-        width: 512,
-        height: 512,
-        alt: "StockLearners Logo",
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "StocksLearner",
       },
     ],
     locale: "en_IN",
@@ -103,8 +93,17 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description:
-      "Learn stock market in Hindi and English with StockLearners. Explore SIP plans, live news, and market research.",
-    images: ["/logo.jpeg"],
+      "Explore stock market learning guides, Indian market references, IPO explainers and calculators. Educational content, not investment advice.",
+    images: ["/og-image.png"],
+  },
+
+  icons: {
+    icon: [
+      { url: "/stockslearner-icon.svg", type: "image/svg+xml" },
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
 
   robots: {
@@ -125,7 +124,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <head>
         <JsonLd data={organizationSchema} />
@@ -133,6 +132,7 @@ export default function RootLayout({
 
       <body className="min-h-full flex flex-col">
         <SiteChrome>{children}</SiteChrome>
+        <SupportWidget />
         <ConsentAnalytics />
       </body>
     </html>

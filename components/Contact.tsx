@@ -29,7 +29,7 @@ export default function Contact() {
           </a>
 
           <a
-            href="https://t.me/+q1uO_JMMmfIwNDE1"
+            href="https://t.me/stock_learner3"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 px-7 py-3 font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50"

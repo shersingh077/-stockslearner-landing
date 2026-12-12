@@ -1,0 +1,9 @@
+{
+  "asOf": null,
+  "source": "Daily manual JSON update from an official NSE/BSE reference",
+  "indices": {
+    "Nifty 50": { "high": null, "low": null, "close": null, "adr": null },
+    "SENSEX": { "high": null, "low": null, "close": null, "adr": null },
+    "BANK NIFTY": { "high": null, "low": null, "close": null, "adr": null }
+  }
+}

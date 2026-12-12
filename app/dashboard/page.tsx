@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
+import { isAfterNow } from "@/lib/date-status";
 
 function getClientId(token: string) {
   const secret = process.env.SESSION_SECRET;
@@ -90,8 +91,7 @@ export default async function DashboardPage() {
 
   const vipActive =
     Boolean(client.is_vip) &&
-    Boolean(expiryDate) &&
-    expiryDate!.getTime() > Date.now();
+    Boolean(expiryDate && isAfterNow(expiryDate));
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-12 text-white">
@@ -144,7 +144,7 @@ export default async function DashboardPage() {
               <h2 className="mt-2 text-2xl font-bold">
                 {vipActive
                   ? "⭐ VIP ACTIVE"
-                  : expiryDate && expiryDate.getTime() <= Date.now()
+                  : expiryDate && !isAfterNow(expiryDate)
                   ? "VIP EXPIRED"
                   : "VIP NOT ACTIVE"}
               </h2>

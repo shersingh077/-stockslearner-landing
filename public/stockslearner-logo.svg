@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">StocksLearner logo</title>
+  <desc id="desc">Blue rising chart and book mark</desc>
+  <rect width="512" height="512" rx="112" fill="#071326"/>
+  <path d="M92 352V160c0-25 20-45 45-45h180" fill="none" stroke="#F8FAFC" stroke-width="28" stroke-linecap="round"/>
+  <path d="M137 352h176c25 0 45-20 45-45V183" fill="none" stroke="#7DD3FC" stroke-width="28" stroke-linecap="round"/>
+  <path d="m156 302 70-68 54 42 92-92" fill="none" stroke="#38BDF8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m330 184 42-42 42 42" fill="none" stroke="#38BDF8" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

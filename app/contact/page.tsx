@@ -27,7 +27,7 @@ export default function ContactPage() {
           Start a website chat
         </Link>
         <a
-          href="https://t.me/+q1uO_JMMmfIwNDE1"
+          href="https://t.me/stock_learner3"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-4 inline-flex rounded-xl border border-slate-600 px-6 py-3 font-semibold text-white hover:bg-slate-800"

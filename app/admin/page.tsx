@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import crypto from "crypto";
+import { isAfterNow } from "@/lib/date-status";
 
 function isAdmin(token?: string) {
   if (!token || !process.env.SESSION_SECRET) return false;
@@ -89,6 +90,13 @@ export default async function AdminPage() {
 
           <div className="flex gap-2">
             <a
+              href="/admin/support"
+              className="rounded-lg bg-emerald-700 px-4 py-2 font-semibold hover:bg-emerald-600"
+            >
+              Support Dashboard
+            </a>
+
+            <a
               href="/admin/chat"
               className="rounded-lg bg-blue-600 px-4 py-2 font-semibold hover:bg-blue-500"
             >
@@ -132,8 +140,7 @@ export default async function AdminPage() {
 
                 const vipActive =
                   Boolean(client.is_vip) &&
-                  Boolean(expiry) &&
-                  expiry!.getTime() > Date.now();
+                  Boolean(expiry && isAfterNow(expiry));
 
                 return (
                   <tr

@@ -198,6 +198,24 @@ export default function Home() {
       </section>
 
       <section
+        aria-labelledby="market-compact-title"
+        className="border-y border-slate-200 bg-white px-5 py-16 sm:px-8"
+      >
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 rounded-3xl border border-slate-200 bg-slate-950 p-6 text-white sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.14em] text-sky-300">Market today</p>
+            <h2 id="market-compact-title" className="mt-2 text-2xl font-extrabold">NIFTY 50, SENSEX and BANK NIFTY</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
+              Verify live index context on official sources and review educational pivot levels when daily JSON data is updated.
+            </p>
+          </div>
+          <Link href="/market-today" className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-sky-300 px-6 py-3 font-bold text-slate-950">
+            Open Market Today
+          </Link>
+        </div>
+      </section>
+
+      <section
         id="membership"
         aria-labelledby="membership-title"
         className="px-5 py-16 sm:px-8 sm:py-20"
