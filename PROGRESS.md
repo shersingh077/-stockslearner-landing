@@ -8,6 +8,36 @@ Status: In progress
 - Added public RSS market news, Telegram channel updates, webhook storage and protected post review.
 - Added exact VIP prices: 1 Month ₹3,000, 1 Year ₹5,000, Lifetime ₹8,000.
 
+## New task status
+- Logo: Done. Supplied official JPG confirmed and published as the main brand asset.
+- Navigation: Done. Markets dropdown, Updates, IPO, Tools, VIP and visible Telegram button added.
+- Market news: Done as a public-RSS implementation with timeout, deduplication, 30-word excerpts and tip-headline filtering.
+- Market levels: Done with null/no-sample behavior and TradingView widgets.
+- Telegram updates: Webhook and admin review implemented. Database migration is added but may require application in Supabase; live `/updates` currently shows a safe unavailable state until the migration/table is present.
+- VIP: Done with exactly three required plans and the Lifetime wording.
+- SEO: Done for the new public routes and sitemap entries.
+
+## Validation and deployment
+- `npx tsc --noEmit --pretty false`: Passed.
+- `npm run lint`: Local full lint did not return in the sandbox and was stopped.
+- Turbopack build: Blocked by sandbox EPERM worker/port restrictions.
+- webpack build: Blocked by the sandbox after the build worker did not complete.
+- GitHub push: Complete on `main`.
+- Live cache-busting checks: `/`, `/hi`, `/updates`, `/market-news`, `/market-today`, `/nifty-50`, `/sensex`, `/bank-nifty`, `/vip`, `/chat`, `/sitemap.xml`, `/robots.txt` returned HTTP 200.
+- Telegram webhook: Successfully registered for `stockslearner.online/api/telegram/webhook`; webhook info shows no pending updates.
+- Bot must remain an Admin of `@stock_learner3` for channel posts to reach the webhook.
+
+## Blocked items
+- Supabase migration `20261212000000_telegram_posts.sql` must be applied to the existing project before `/updates` can show approved posts. The migration is non-destructive but account/dashboard access is required to apply it.
+- Vercel CLI authentication is unavailable in this agent session, so deployment status must be viewed in the Vercel dashboard. Required variable names for the upgrade: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_CHANNEL_USERNAME`. Existing required names: `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `ADMIN_PASSWORD`.
+
+## Final
+Status: Live with migration/CLI follow-up
+
+- Latest upgrade commit: `33db172a4157e7d0ecdd748712e6baefbb514afe`.
+- New official logo, Telegram channel, `/updates`, `/market-news`, exact VIP prices and market widgets are live.
+- Top-3 ranking for “Stock Learner” is not guaranteed and typically requires weeks to months of Search Console and content work.
+
 ## Task 0 - Audit and research
 Status: Done
 
